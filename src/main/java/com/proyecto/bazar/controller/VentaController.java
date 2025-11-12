@@ -16,13 +16,31 @@ import com.proyecto.bazar.dto.VentaEditDTO;
 import com.proyecto.bazar.dto.VentaInfoDTO;
 import com.proyecto.bazar.service.IVentaService;
 
+/**
+ * Controlador REST responsable de gestionar las operaciones relacionadas con las ventas.
+ *
+ * <p>Esta clase expone los métodos necesarios para administrar el ciclo de vida
+ * de las ventas dentro del sistema de gestión de ventas, incluyendo la
+ * creación, consulta, actualización y eliminación de registros.</p>
+ *
+ * <p>El controlador delega la lógica de negocio en la capa de servicio
+ * representada por {@link IVentaService}, manejando además las respuestas
+ * HTTP y los códigos de estado apropiados para cada operación.</p>
+ */
 @RestController
 public class VentaController {
 
     @Autowired
     private IVentaService vendeServ;
 
-    //Endpoint creación de ventas
+    /**
+     * Registra una nueva venta en el sistema.
+     *
+     * @param vendeDTO objeto {@link VentaDTO} con los datos necesarios
+     *                 para crear una venta.
+     * @return una respuesta con estado {@code 201 Created} si se crea correctamente,
+     *         o un código de error según el tipo de excepción capturada.
+     */
     @PostMapping("/ventas/crear")
     public ResponseEntity<?> saveVenta(@RequestBody VentaDTO vendeDTO){
         try {
@@ -33,7 +51,12 @@ public class VentaController {
         }
     }
 
-    //Endpoint busqueda de ventas
+    /**
+     * Obtiene la lista de todas las ventas registradas en el sistema.
+     *
+     * @return una lista de objetos {@link VentaInfoDTO} con información de las ventas,
+     *         o un mensaje indicando que no existen registros si la lista está vacía.
+     */
     @GetMapping("/ventas/traer")
     public ResponseEntity<?> ventasCompletas(){
         List<VentaInfoDTO> ventas = vendeServ.getVentas();
@@ -46,8 +69,13 @@ public class VentaController {
         } 
     }
 
-
-    //Endpoint busqueda de un venta especifico
+    /**
+     * Busca una venta específica por su identificador único.
+     *
+     * @param id identificador del venta a consultar.
+     * @return la venta correspondiente en formato {@link VentaInfoDTO} y estado {@code 200 OK},
+     *         o {@code 404 Not Found} si no existe el registro.
+     */
     @GetMapping("/ventas/traer/{id}")
     public ResponseEntity<?> findVenta(@PathVariable Long id){
         VentaInfoDTO vendeDTO = vendeServ.findVenta(id);
@@ -57,10 +85,15 @@ public class VentaController {
         else{
             return ResponseEntity.ok(vendeDTO);
         }
-    }    
+    }
 
-    
-    //Endpoint busqueda de productos de una venta especifico
+    /**
+     * Busca los productos de una venta específica por su identificador único.
+     *
+     * @param id identificador del venta a consultar.
+     * @return la venta correspondiente en formato {@link VentaInfoDTO} y estado
+     * {@code 404 Not Found} si no existe el registro.
+     */
     @GetMapping("/ventas/traer/productos/{id}")
     public ResponseEntity<?>  productosVenta(@PathVariable Long id){
         VentaInfoDTO vendeDTO = vendeServ.productosVenta(id);
@@ -73,9 +106,14 @@ public class VentaController {
         }
         return ResponseEntity.ok(vendeDTO);
     }
-    
 
-    //Endpoint eliminación de ventas
+    /**
+     * Elimina una venta existente del sistema.
+     *
+     * @param id identificador del venta a eliminar.
+     * @return una respuesta con estado {@code 200 OK} si se elimina correctamente,
+     *         o un mensaje de error si ocurre una excepción.
+     */
     @DeleteMapping("/ventas/eliminar/{id}")
     public ResponseEntity<?> deleteVenta(@PathVariable Long id){
         boolean delete = vendeServ.deleteVenta(id);
@@ -88,8 +126,13 @@ public class VentaController {
         }
     }
 
-
-    //Endpoint modificación de venta
+    /**
+     * Modifica los datos de una venta existente.
+     *
+     * @param id identificador de la venta a modificar.
+     * @param vendeEditDTO objeto {@link VentaEditDTO} con los nuevos valores a actualizar.
+     * @return una respuesta con el venta actualizado y estado {@code 404 Not Found}, si no se encuentra la venta.
+     */
     @PutMapping("/ventas/editar/{id}")
     public ResponseEntity<?> editVenta(@PathVariable Long id, @RequestBody VentaEditDTO vendeEditDTO){ 
         
